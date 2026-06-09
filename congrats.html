@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Congratulations 🎓</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05070d;
+    --bg2:#0a0f1c;
+    --cyan:#22d3ee;
+    --violet:#a78bfa;
+    --green:#34d399;
+    --gold:#fbbf24;
+    --ink:#e8eef7;
+    --muted:#7c8aa5;
+    --line:rgba(120,150,200,.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Space Grotesk",sans-serif;
+    overflow-x:hidden;
+    position:relative;
+    min-height:100vh;
+  }
+
+  /* animated data-grid background */
+  #bg-canvas{position:fixed;inset:0;z-index:0;opacity:.55;}
+  .glow{
+    position:fixed;border-radius:50%;filter:blur(90px);z-index:0;opacity:.4;pointer-events:none;
+  }
+  .glow.a{width:520px;height:520px;background:radial-gradient(circle,var(--cyan),transparent 70%);top:-160px;left:-120px;animation:float1 14s ease-in-out infinite;}
+  .glow.b{width:560px;height:560px;background:radial-gradient(circle,var(--violet),transparent 70%);bottom:-200px;right:-140px;animation:float2 16s ease-in-out infinite;}
+  @keyframes float1{50%{transform:translate(80px,60px) scale(1.1);}}
+  @keyframes float2{50%{transform:translate(-70px,-50px) scale(1.08);}}
+
+  .stage{position:relative;z-index:2;max-width:860px;margin:0 auto;padding:0 24px;}
+
+  /* ---- intro / terminal reveal ---- */
+  .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;}
+
+  .terminal{
+    width:100%;max-width:560px;background:rgba(10,15,28,.85);
+    border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.04);
+    backdrop-filter:blur(12px);
+    font-family:"JetBrains Mono",monospace;font-size:13.5px;text-align:left;
+    overflow:hidden;margin-bottom:48px;
+    opacity:0;transform:translateY(20px);
+    animation:rise .8s .2s ease forwards;
+  }
+  .term-bar{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid var(--line);}
+  .term-bar i{width:11px;height:11px;border-radius:50%;display:block;}
+  .term-bar i:nth-child(1){background:#ff5f56;}
+  .term-bar i:nth-child(2){background:#ffbd2e;}
+  .term-bar i:nth-child(3){background:#27c93f;}
+  .term-bar span{margin-left:auto;color:var(--muted);font-size:11px;}
+  .term-body{padding:18px 18px 22px;line-height:1.9;min-height:170px;}
+  .term-body .ln{opacity:0;}
+  .prompt{color:var(--green);}
+  .flag{color:var(--cyan);}
+  .ok{color:var(--green);}
+  .val{color:var(--violet);}
+  .cursor{display:inline-block;width:8px;height:15px;background:var(--cyan);vertical-align:-2px;animation:blink 1s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0;}}
+
+  .reveal{opacity:0;transform:translateY(24px);}
+  .title-kicker{
+    font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:4px;
+    color:var(--cyan);text-transform:uppercase;margin-bottom:20px;
+  }
+  h1{
+    font-size:clamp(38px,9vw,84px);font-weight:700;line-height:1.02;letter-spacing:-1.5px;
+    background:linear-gradient(120deg,#fff 5%,var(--gold) 30%,var(--cyan) 60%,var(--violet) 95%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:16px;
+  }
+  .degree{
+    font-size:clamp(18px,3.4vw,26px);font-weight:500;color:var(--ink);margin-bottom:8px;
+  }
+  .degree b{color:var(--cyan);font-weight:700;}
+  .sub{font-size:15px;color:var(--muted);font-family:"JetBrains Mono",monospace;letter-spacing:1px;}
+
+  .scroll-hint{margin-top:54px;color:var(--muted);font-size:12px;font-family:"JetBrains Mono",monospace;letter-spacing:2px;animation:bob 2s ease-in-out infinite;}
+  @keyframes bob{50%{transform:translateY(8px);opacity:.5;}}
+
+  /* ---- stats strip ---- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:120px 0;}
+  .stat{
+    background:rgba(10,15,28,.6);border:1px solid var(--line);border-radius:14px;
+    padding:26px 18px;text-align:center;
+    opacity:0;transform:translateY(30px);
+  }
+  .stat .num{font-size:40px;font-weight:700;color:var(--cyan);font-family:"JetBrains Mono",monospace;}
+  .stat .num.v{color:var(--violet);}
+  .stat .num.g{color:var(--green);}
+  .stat .lbl{font-size:12.5px;color:var(--muted);margin-top:6px;letter-spacing:.5px;}
+
+  /* ---- message card ---- */
+  .msg-wrap{margin:0 0 120px;display:flex;justify-content:center;}
+  .msg{
+    max-width:620px;background:linear-gradient(160deg,rgba(251,191,36,.07),rgba(167,139,250,.06));
+    border:1px solid var(--line);border-radius:20px;padding:44px 40px;position:relative;
+    box-shadow:0 24px 70px rgba(0,0,0,.5);
+    opacity:0;transform:translateY(30px);
+  }
+  .msg::before{
+    content:"{ }";position:absolute;top:18px;right:24px;font-family:"JetBrains Mono",monospace;
+    color:var(--line);font-size:30px;font-weight:700;
+  }
+  .msg .from{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:20px;}
+  .msg p{font-size:17px;line-height:1.75;color:var(--ink);margin-bottom:16px;}
+  .msg p:last-child{margin-bottom:0;}
+  .msg .sign{margin-top:24px;font-size:16px;color:var(--violet);font-weight:600;}
+
+  /* ---- footer ---- */
+  .foot{text-align:center;padding:50px 0 90px;}
+  .badge{
+    display:inline-flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;
+    font-size:13px;color:var(--green);border:1px solid rgba(52,211,153,.3);
+    background:rgba(52,211,153,.06);padding:12px 22px;border-radius:999px;
+  }
+  .badge .pulse{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 2s infinite;}
+  @keyframes pulse{70%{box-shadow:0 0 0 12px rgba(52,211,153,0);}100%{box-shadow:0 0 0 0 rgba(52,211,153,0);}}
+  .foot .tiny{margin-top:18px;font-size:12px;color:var(--muted);font-family:"JetBrains Mono",monospace;}
+
+  /* animation triggers */
+  @keyframes rise{to{opacity:1;transform:none;}}
+  .in{animation:rise .8s ease forwards;}
+
+  /* confetti */
+  #confetti{position:fixed;inset:0;z-index:5;pointer-events:none;}
+
+  /* ---- dancing emojis ---- */
+  .emoji-row{
+    font-size:clamp(34px,7vw,52px);margin:24px 0 4px;display:flex;gap:14px;justify-content:center;
+  }
+  .emoji-row span{display:inline-block;}
+  .dance1{animation:dance1 1.1s ease-in-out infinite;}
+  .dance2{animation:dance2 1.3s ease-in-out infinite;}
+  .dance3{animation:dance3 1s ease-in-out infinite;}
+  .dance4{animation:dance4 1.4s ease-in-out infinite;}
+  .dance5{animation:dance5 1.2s ease-in-out infinite;}
+  @keyframes dance1{0%,100%{transform:translateY(0) rotate(-12deg);}50%{transform:translateY(-18px) rotate(12deg);}}
+  @keyframes dance2{0%,100%{transform:translateY(0) rotate(10deg) scale(1);}50%{transform:translateY(-14px) rotate(-10deg) scale(1.15);}}
+  @keyframes dance3{0%,100%{transform:translateY(0) scale(1);}25%{transform:translateY(-10px) rotate(-15deg);}75%{transform:translateY(-10px) rotate(15deg);}}
+  @keyframes dance4{0%,100%{transform:translateY(0) rotate(0);}33%{transform:translateY(-16px) rotate(14deg);}66%{transform:translateY(-8px) rotate(-14deg);}}
+  @keyframes dance5{0%,100%{transform:rotate(-8deg) scale(1);}50%{transform:rotate(8deg) scale(1.2) translateY(-12px);}}
+
+  /* floating side emojis */
+  .float-e{position:fixed;font-size:30px;z-index:1;opacity:.85;pointer-events:none;}
+  .fe1{top:18%;left:6%;animation:floatE 6s ease-in-out infinite;}
+  .fe2{top:30%;right:7%;animation:floatE 7s ease-in-out infinite .8s;}
+  .fe3{bottom:24%;left:8%;animation:floatE 6.5s ease-in-out infinite .4s;}
+  .fe4{bottom:32%;right:6%;animation:floatE 7.5s ease-in-out infinite 1.2s;}
+  @keyframes floatE{0%,100%{transform:translateY(0) rotate(-10deg);}50%{transform:translateY(-26px) rotate(10deg);}}
+  @media(max-width:560px){.float-e{font-size:22px;}.fe1,.fe3{left:2%;}.fe2,.fe4{right:2%;}}
+
+  @media(max-width:560px){
+    .stats{grid-template-columns:1fr;}
+    .msg{padding:32px 24px;}
+    .term-body{font-size:12px;}
+  }
+</style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <div class="glow a"></div>
+  <div class="glow b"></div>
+  <canvas id="confetti"></canvas>
+
+  <!-- floating dancing emojis -->
+  <div class="float-e fe1">🎉</div>
+  <div class="float-e fe2">🥳</div>
+  <div class="float-e fe3">🎓</div>
+  <div class="float-e fe4">✨</div>
+
+  <div class="stage">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="terminal">
+        <div class="term-bar"><i></i><i></i><i></i><span>~/achievements</span></div>
+        <div class="term-body" id="term"></div>
+      </div>
+
+      <div class="reveal" id="r1">
+        <div class="title-kicker">// degree unlocked</div>
+        <h1>Congratulations,<br>Muhammad Asad!</h1>
+        <div class="degree">Master of Science in <b>Data Science</b></div>
+        <div class="sub">status: graduated ✓ &nbsp;|&nbsp; level: expert</div>
+        <div class="emoji-row">
+          <span class="dance1">🎓</span>
+          <span class="dance2">🕺</span>
+          <span class="dance3">🥳</span>
+          <span class="dance4">💃</span>
+          <span class="dance5">🎉</span>
+        </div>
+      </div>
+
+      <div class="scroll-hint reveal" id="r2">↓ scroll to continue ↓</div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats">
+      <div class="stat"><div class="num" data-to="100">0</div><div class="lbl">% Dedication</div></div>
+      <div class="stat"><div class="num v" data-to="1000">0</div><div class="lbl">Hours of Hard Work</div></div>
+      <div class="stat"><div class="num g">∞</div><div class="lbl">Future Possibilities</div></div>
+    </section>
+
+    <!-- MESSAGE -->
+    <section class="msg-wrap">
+      <div class="msg">
+        <div class="from">message.from( family )</div>
+        <p>Asad bhai… you did it. 🎓</p>
+        <p>This degree isn't just yours — the whole family is proud today. All of Ammi and Abbu's prayers, your name in every dua, it all came true.</p>
+        <p>And we'll never forget what it took. Living alone, far from home. Cooking your own meals, washing your own clothes. The sleepless nights, the meals you skipped because studying mattered more. The travel, the exhaustion, missing home — you carried all of it without a single complaint.</p>
+        <p>And still, you didn't stop. You made us proud. Today is yours — enjoy every bit of it. This is just the beginning. ❤️</p>
+        <div class="sign">— Proud of you, always. Your family <span class="dance3" style="display:inline-block">🤍</span> <span class="dance2" style="display:inline-block">🥳</span></div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <section class="foot">
+      <div class="badge"><span class="pulse"></span> model.status = "ready for the real world"</div>
+      <div class="tiny">compiled with love · v2026</div>
+    </section>
+
+  </div>
+
+<script>
+/* ---------- terminal typing ---------- */
+const lines = [
+  {h:'<span class="prompt">$</span> python celebrate.py <span class="flag">--name</span> <span class="val">"Muhammad Asad"</span>', d:0},
+  {h:'<span class="ok">[✓]</span> loading achievement.dataset ...', d:900},
+  {h:'<span class="ok">[✓]</span> degree = <span class="val">"MS Data Science"</span>', d:1700},
+  {h:'<span class="ok">[✓]</span> training complete — accuracy: <span class="val">100%</span>', d:2500},
+  {h:'<span class="prompt">$</span> print(result)<span class="cursor"></span>', d:3300},
+];
+const term = document.getElementById('term');
+lines.forEach(l=>{
+  const div=document.createElement('div');
+  div.className='ln';div.innerHTML=l.h;term.appendChild(div);
+  setTimeout(()=>{div.style.opacity=1;},l.d);
+});
+/* reveal title after terminal */
+setTimeout(()=>{document.getElementById('r1').classList.add('in');launchConfetti();},3900);
+setTimeout(()=>{document.getElementById('r2').classList.add('in');},4400);
+
+/* ---------- scroll reveals ---------- */
+const io=new IntersectionObserver((es)=>{
+  es.forEach((e,i)=>{
+    if(e.isIntersecting){
+      const el=e.target;
+      setTimeout(()=>el.classList.add('in'),(el.dataset.delay||0));
+      if(el.classList.contains('stat')) countUp(el);
+      io.unobserve(el);
+    }
+  });
+},{threshold:.3});
+document.querySelectorAll('.stat,.msg').forEach((el,i)=>{el.dataset.delay=i*120;io.observe(el);});
+
+/* count-up numbers */
+function countUp(stat){
+  const el=stat.querySelector('.num[data-to]');if(!el)return;
+  const to=+el.dataset.to;let n=0;const step=to/45;
+  const t=setInterval(()=>{n+=step;if(n>=to){n=to;clearInterval(t);}el.textContent=Math.floor(n)+(to===100?'':'+');},22);
+}
+
+/* ---------- background data network ---------- */
+const c=document.getElementById('bg-canvas'),x=c.getContext('2d');
+let W,H,pts;
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight;pts=Array.from({length:Math.min(70,Math.floor(W/22))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3}));}
+rs();addEventListener('resize',rs);
+function draw(){
+  x.clearRect(0,0,W,H);
+  for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;}
+  for(let i=0;i<pts.length;i++){
+    for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.hypot(dx,dy);
+      if(d<130){x.strokeStyle=`rgba(34,211,238,${.12*(1-d/130)})`;x.lineWidth=1;x.beginPath();x.moveTo(pts[i].x,pts[i].y);x.lineTo(pts[j].x,pts[j].y);x.stroke();}
+    }
+    x.fillStyle='rgba(167,139,250,.6)';x.beginPath();x.arc(pts[i].x,pts[i].y,1.6,0,7);x.fill();
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* ---------- confetti burst ---------- */
+const cc=document.getElementById('confetti'),cx=cc.getContext('2d');
+let cw,ch,parts=[];
+function crs(){cw=cc.width=innerWidth;ch=cc.height=innerHeight;}
+crs();addEventListener('resize',crs);
+const COLORS=['#fbbf24','#22d3ee','#a78bfa','#34d399','#ffffff','#facc15'];
+function launchConfetti(){
+  for(let i=0;i<160;i++){
+    parts.push({x:cw/2,y:ch*.35,vx:(Math.random()-.5)*14,vy:Math.random()*-15-4,g:.32,
+      s:Math.random()*7+3,c:COLORS[i%COLORS.length],r:Math.random()*6,vr:(Math.random()-.5)*.3,life:1});
+  }
+  if(!confettiRunning){confettiRunning=true;animateConfetti();}
+}
+let confettiRunning=false;
+function animateConfetti(){
+  cx.clearRect(0,0,cw,ch);
+  parts.forEach(p=>{p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life-=.006;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.max(0,p.life);
+    cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  parts=parts.filter(p=>p.life>0&&p.y<ch+40);
+  if(parts.length){requestAnimationFrame(animateConfetti);}else{confettiRunning=false;}
+}
+
+/* re-burst on click anywhere, fun touch */
+addEventListener('click',launchConfetti);
+</script>
+</body>
+</html>
